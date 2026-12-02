@@ -1,0 +1,34 @@
+{
+  "manifest_version": 3,
+  "name": "Antigravity Brave Bridge",
+  "version": "1.0.0",
+  "description": "Connects your live Brave browser session to Antigravity via a local bridge.",
+  "permissions": [
+    "tabs",
+    "activeTab",
+    "scripting",
+    "alarms"
+  ],
+  "host_permissions": [
+    "<all_urls>",
+    "http://127.0.0.1:9333/*",
+    "http://localhost:9333/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "icons": {
+    "16": "icons/connected-16.png",
+    "48": "icons/connected-48.png",
+    "128": "icons/connected-128.png"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Antigravity Brave Bridge (Disconnected)",
+    "default_icon": {
+      "16": "icons/disconnected-16.png",
+      "48": "icons/disconnected-48.png",
+      "128": "icons/disconnected-128.png"
+    }
+  }
+}
