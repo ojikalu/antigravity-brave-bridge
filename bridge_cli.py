@@ -3,8 +3,10 @@
 import argparse
 import json
 import urllib.request
+from pathlib import Path
 
 BRIDGE_URL = "http://127.0.0.1:9333"
+TOKEN_FILE = Path.home() / ".brave-bridge-token"
 # Bypass system HTTP_PROXY/HTTPS_PROXY for localhost calls
 OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 
@@ -12,6 +14,8 @@ OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 def request_json(method: str, path: str, payload: dict | None = None, timeout: float = 35.0) -> dict:
     data = json.dumps(payload).encode("utf-8") if payload is not None else None
     headers = {"Content-Type": "application/json"} if payload is not None else {}
+    if TOKEN_FILE.exists():
+        headers["X-Bridge-Token"] = TOKEN_FILE.read_text(encoding="utf-8").strip()
     req = urllib.request.Request(f"{BRIDGE_URL}{path}", data=data, headers=headers, method=method)
     with OPENER.open(req, timeout=timeout) as resp:
         return json.loads(resp.read().decode("utf-8"))

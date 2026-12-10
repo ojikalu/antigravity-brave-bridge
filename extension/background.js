@@ -16,6 +16,11 @@ const ICONS = {
   },
 };
 
+async function authHeaders(extra = {}) {
+  const { token = "" } = await chrome.storage.local.get("token");
+  return { ...extra, "X-Bridge-Token": token };
+}
+
 function setConnectionState(isConnected, errMsg = null) {
   connected = isConnected;
   lastError = errMsg;
@@ -134,13 +139,13 @@ async function handleCommand(cmd) {
 
     await fetch(`${BRIDGE_URL}/result`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: await authHeaders({ "Content-Type": "application/json" }),
       body: JSON.stringify({ id, ok: true, result }),
     });
   } catch (err) {
     await fetch(`${BRIDGE_URL}/result`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: await authHeaders({ "Content-Type": "application/json" }),
       body: JSON.stringify({ id, ok: false, error: String(err?.message || err) }),
     }).catch(() => {});
   }
@@ -153,10 +158,13 @@ async function pollLoop() {
     // Quick health check so the icon turns colored immediately on connect
     const healthResp = await fetch(`${BRIDGE_URL}/health`, { method: "GET" });
     if (!healthResp.ok) throw new Error(`HTTP ${healthResp.status}`);
+    const { token } = await chrome.storage.local.get("token");
+    if (!token) throw new Error("paste the token in this popup");
     setConnectionState(true, null);
 
     while (true) {
-      const resp = await fetch(`${BRIDGE_URL}/poll`, { method: "GET" });
+      const resp = await fetch(`${BRIDGE_URL}/poll`, { method: "GET", headers: await authHeaders() });
+      if (resp.status === 401) throw new Error("token missing or wrong");
       if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
       setConnectionState(true, null);
       const data = await resp.json();

@@ -15,6 +15,14 @@ async function refresh() {
   }
 }
 
+document.getElementById("save").addEventListener("click", async () => {
+  const input = document.getElementById("token");
+  await chrome.storage.local.set({ token: input.value.trim() });
+  input.value = "";
+  await chrome.runtime.sendMessage({ type: "reconnect" });
+  setTimeout(refresh, 800);
+});
+
 document.getElementById("reconnect").addEventListener("click", async () => {
   await chrome.runtime.sendMessage({ type: "reconnect" });
   setTimeout(refresh, 300);

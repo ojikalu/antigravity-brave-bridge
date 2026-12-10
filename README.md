@@ -43,6 +43,8 @@ python bridge_cli.py type --tab-id 123456 --selector "input[name='q']" --text "h
 
 ## Security Notes
 - The bridge binds strictly to `127.0.0.1:9333` (localhost only).
+- Commands require a secret token, created on first start in `~/.brave-bridge-token`. Paste it once into the extension popup; `bridge_cli.py` reads it automatically.
+- Requests carrying a web page's `Origin`, or an unexpected `Host`, are refused.
 - Only install/run this on your personal machine for local automation you initiate.
 
 ## License
